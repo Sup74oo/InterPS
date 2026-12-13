@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="InterPS">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>InterPS – Rapport d'intervention</title>
+<style>
+:root{
+  --bg:#f2f2f7; --card:#fff; --text:#000; --sec:#6e6e73; --sep:rgba(60,60,67,.18);
+  --accent:#007aff; --red:#ff3b30; --green:#34c759; --orange:#ff9500; --fill:rgba(118,118,128,.12);
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#000; --card:#1c1c1e; --text:#fff; --sec:#98989f; --sep:rgba(84,84,88,.6);
+    --accent:#0a84ff; --red:#ff453a; --green:#30d158; --orange:#ff9f0a; --fill:rgba(118,118,128,.24); }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Segoe UI,Roboto,sans-serif;}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;border-bottom:.5px solid var(--sep)}
+.hbar{display:flex;align-items:center;justify-content:space-between;max-width:720px;margin:0 auto}
+.hbar .app{font-weight:600;font-size:17px}
+.hbar button{background:none;border:0;color:var(--accent);font:inherit;padding:4px 0;cursor:pointer}
+.progress{max-width:720px;margin:8px auto 0;height:4px;border-radius:2px;background:var(--fill);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .25s}
+main{max-width:720px;margin:0 auto;padding:12px 16px calc(110px + env(safe-area-inset-bottom))}
+h1{font-size:30px;font-weight:700;letter-spacing:.3px;margin:10px 4px 2px}
+.sub{color:var(--sec);margin:0 4px 14px;font-size:15px}
+.group{margin:22px 0}
+.group,.note{scroll-margin-top:90px}
+.gtitle{font-size:13px;text-transform:uppercase;color:var(--sec);margin:0 16px 7px;letter-spacing:.2px}
+.gfoot{font-size:13px;color:var(--sec);margin:7px 16px 0}
+.card{background:var(--card);border-radius:var(--radius);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 16px;position:relative}
+.row + .row::before,.choice + .choice::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.row .lbl{flex:0 0 40%;max-width:190px;font-size:16px}
+.row.stack{flex-direction:column;align-items:stretch;gap:4px;padding:10px 16px}
+.row.stack .lbl{max-width:none;flex:none;font-size:13px;color:var(--sec)}
+.req{color:var(--red);font-style:normal}
+input,select,textarea{font:inherit;color:var(--text);background:transparent;border:0;outline:0;width:100%;min-width:0;padding:6px 0}
+.row input,.row select{text-align:right}
+.row.stack input,.row.stack select,.row.stack textarea{text-align:left}
+textarea{resize:vertical;min-height:84px}
+select{-webkit-appearance:none;appearance:none;text-align-last:right;color:var(--accent)}
+.row.stack select{text-align-last:left}
+input::placeholder,textarea::placeholder{color:#c7c7cc}
+input[type=date],input[type=time]{color:var(--accent)}
+.choice{display:flex;align-items:center;gap:12px;padding:11px 16px;position:relative;cursor:pointer;width:100%;
+  background:none;border:0;text-align:left;font:inherit;color:inherit}
+.choice .ic{flex:0 0 30px;height:30px;border-radius:7px;display:grid;place-items:center;font-size:17px;color:#fff}
+.choice .tx{flex:1}
+.choice .tx b{font-weight:400;display:block}
+.choice .tx small{display:block;color:var(--sec);font-size:13px;margin-top:1px}
+.choice .ck{color:var(--accent);font-size:19px;font-weight:600;visibility:hidden}
+.choice.on .ck{visibility:visible}
+.choice.multi .ck{visibility:visible;width:22px;height:22px;border-radius:50%;border:1.5px solid #c7c7cc;display:grid;place-items:center;font-size:13px;color:transparent}
+.choice.multi.on .ck{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex:1;max-width:340px;margin-left:auto}
+.row.stack .seg{max-width:none;margin:0}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:14px;padding:6px 6px;border-radius:7px;color:var(--text);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
+@media (prefers-color-scheme: dark){.seg button.on{background:#636366}}
+.sw{position:relative;flex:0 0 51px;height:31px;margin-left:auto}
+.sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;background:var(--fill);border-radius:16px;transition:.2s}
+.sw span::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}
+.sw input:checked + span{background:var(--green)}
+.sw input:checked + span::after{transform:translateX(20px)}
+.stepper{display:flex;align-items:center;gap:14px;margin-left:auto}
+.stepper b{min-width:26px;text-align:center;font-size:18px}
+.stepper button{width:40px;height:32px;border:0;border-radius:8px;background:var(--fill);font-size:20px;color:var(--text);cursor:pointer}
+.note{border-radius:var(--radius);padding:12px 14px;font-size:14px;margin:12px 0;background:var(--card);border-left:4px solid var(--accent)}
+.note.warn{border-left-color:var(--orange)}
+.note.err{border-left-color:var(--red)}
+.note.ok{border-left-color:var(--green)}
+.note b{display:block;margin-bottom:2px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;padding:10px 16px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;background:var(--fill);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.small{font-size:14px;padding:8px 12px}
+.geo{font-size:13px;color:var(--sec)}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-top:.5px solid var(--sep);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+footer .in{max-width:720px;margin:0 auto;display:flex;gap:10px}
+footer .btn{flex:1;padding:14px}
+footer .btn.back{flex:0 0 auto;background:var(--card)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:rgba(30,30,30,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:20;max-width:90vw;text-align:center}
+.report{width:100%;min-height:60vh;background:var(--card);border-radius:var(--radius);padding:16px;
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;white-space:pre-wrap}
+.vehtag{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;margin-right:6px}
+#print{display:none}
+@media print{
+  header,footer,main,.toast{display:none!important}
+  #print{display:block;white-space:pre-wrap;font:11pt/1.45 "Helvetica Neue",Arial,sans-serif;color:#000}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <button id="bNew" type="button">Nouvelle</button>
+    <span class="app">InterPS</span>
+    <span id="stepNo" class="geo"></span>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+</header>
+<main id="main"></main>
+<footer><div class="in">
+  <button class="btn back" id="bBack" type="button">‹ Retour</button>
+  <button class="btn primary" id="bNext" type="button">Continuer</button>
+</div></footer>
+<div id="print"></div>
+
+<script>
+'use strict';
+/* ====================== Données de référence ====================== */
+const EU = ['Allemande','Autrichienne','Belge','Bulgare','Chypriote','Croate','Danoise','Espagnole','Estonienne','Finlandaise','Française','Grecque','Hongroise','Irlandaise','Italienne','Lettone','Lituanienne','Luxembourgeoise','Maltaise','Néerlandaise','Polonaise','Portugaise','Roumaine','Slovaque','Slovène','Suédoise','Tchèque','Islandaise','Liechtensteinoise','Norvégienne','Suisse'];
+const OTHER_NATS = ['Afghane','Albanaise','Algérienne','Américaine','Andorrane','Angolaise','Argentine','Arménienne','Australienne','Azerbaïdjanaise','Bangladaise','Biélorusse','Béninoise','Bosnienne','Brésilienne','Britannique','Burkinabè','Burundaise','Cambodgienne','Camerounaise','Canadienne','Cap-verdienne','Centrafricaine','Chilienne','Chinoise','Colombienne','Comorienne','Congolaise (Brazzaville)','Congolaise (RDC)','Coréenne (Sud)','Cubaine','Djiboutienne','Dominicaine','Égyptienne','Érythréenne','Équatorienne','Éthiopienne','Gabonaise','Gambienne','Géorgienne','Ghanéenne','Guinéenne','Bissau-guinéenne','Haïtienne','Indienne','Indonésienne','Irakienne','Iranienne','Israélienne','Ivoirienne','Japonaise','Jordanienne','Kazakhe','Kényane','Kirghize','Kosovare','Koweïtienne','Libanaise','Libérienne','Libyenne','Macédonienne','Malgache','Malienne','Marocaine','Mauricienne','Mauritanienne','Mexicaine','Moldave','Monégasque','Mongole','Monténégrine','Népalaise','Nigériane','Nigérienne','Ouzbèke','Pakistanaise','Palestinienne','Péruvienne','Philippine','Qatarienne','Russe','Rwandaise','Saoudienne','Sénégalaise','Serbe','Sierra-léonaise','Somalienne','Soudanaise','Sri-lankaise','Sud-africaine','Sud-soudanaise','Syrienne','Tadjike','Tchadienne','Thaïlandaise','Togolaise','Tunisienne','Turque','Turkmène','Ukrainienne','Vénézuélienne','Vietnamienne','Yéménite','Apatride','Indéterminée'];
+const NATS = ['Française', ...[...EU.filter(n=>n!=='Française'), ...OTHER_NATS].sort((a,b)=>a.localeCompare(b,'fr'))];
+const norm = s => (s||'').toString().trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const EU_N = new Set(EU.map(norm));
+const isFr = n => norm(n)==='francaise' || norm(n)==='francais';
+const isEtranger = n => !!n && !isFr(n);
+const isEU = n => EU_N.has(norm(n)) && !isFr(n);
+
+const DOC_TYPES = ["Carte nationale d'identité","Passeport","Titre de séjour","Permis de conduire","Carte d'identité étrangère (UE/EEE/Suisse)","Récépissé / attestation","Autre document"];
+const TITRES = ["Carte de séjour temporaire","Carte de séjour pluriannuelle","Carte de résident / résident longue durée-UE","Visa long séjour valant titre de séjour (VLS-TS)","Visa court séjour (Schengen)","Passeport – exempté de visa (court séjour)","Récépissé de demande de titre de séjour","Autorisation provisoire de séjour (APS)","Attestation de demande d'asile","Document de circulation pour étranger mineur (DCEM)","Titre de séjour délivré par un autre État Schengen","Carte d'identité / passeport UE-EEE-Suisse","Autre"];
+
+const CTRL = [
+  {v:'al1', ic:'⚖️', c:'#5856d6', l:"Art. 78-2 al. 1 à 6 CPP – Contrôle judiciaire",
+   d:"Raison(s) plausible(s) de soupçonner la personne (infraction, préparation, témoin utile, obligations violées, recherches)."},
+  {v:'al7', ic:'📜', c:'#ff9500', req:true, l:"Art. 78-2 al. 7 CPP – Sur réquisitions écrites du procureur",
+   d:"Recherche et poursuite des infractions précisées par le parquet, dans les lieux et pour la période fixés."},
+  {v:'al8', ic:'🛡️', c:'#34c759', l:"Art. 78-2 al. 8 CPP – Contrôle administratif",
+   d:"Prévention d'une atteinte à l'ordre public, notamment à la sécurité des personnes ou des biens."},
+  {v:'al9', ic:'🛂', c:'#007aff', l:"Art. 78-2 al. 9 CPP – Zone frontalière / Schengen",
+   d:"Bande frontalière, ports, aéroports et gares ouverts au trafic international désignés."},
+  {v:'r22', ic:'🚗', c:'#ff3b30', req:true, l:"Art. 78-2-2 CPP – Réquisitions du procureur (visite de véhicules)",
+   d:"Terrorisme, armes, explosifs, vols, recel, stupéfiants… Contrôle d'identité et visite des véhicules."},
+  {v:'r21', ic:'🏗️', c:'#af52de', req:true, l:"Art. 78-2-1 CPP – Réquisitions du procureur (lieux professionnels)",
+   d:"Recherche du travail illégal dans les lieux à usage professionnel."},
+  {v:'ces', ic:'🌍', c:'#00a7b5', l:"Art. L. 812-2 1° CESEDA – Contrôle des titres (hors contrôle d'identité)",
+   d:"Éléments objectifs, extérieurs à la personne, faisant apparaître la qualité d'étranger."}
+];
+const CTRL_REF = {
+  al1:"l'article 78-2, alinéas 1 à 6, du code de procédure pénale",
+  al7:"l'article 78-2, alinéa 7, du code de procédure pénale (réquisitions écrites du procureur de la République)",
+  al8:"l'article 78-2, alinéa 8, du code de procédure pénale (prévention d'une atteinte à l'ordre public)",
+  al9:"l'article 78-2, alinéa 9, du code de procédure pénale (zone frontalière / points de passage ouverts au trafic international)",
+  r22:"l'article 78-2-2 du code de procédure pénale (réquisitions écrites du procureur de la République)",
+  r21:"l'article 78-2-1 du code de procédure pénale (réquisitions écrites du procureur de la République – lieux à usage professionnel)",
+  ces:"l'article L. 812-2, 1°, du code de l'entrée et du séjour des étrangers et du droit d'asile"
+};
+const AL1_MOTIFS = [
+  "a commis ou tenté de commettre une infraction",
+  "se prépare à commettre un crime ou un délit",
+  "est susceptible de fournir des renseignements utiles à l'enquête en cas de crime ou de délit",
+  "a violé les obligations ou interdictions auxquelles elle est soumise (contrôle judiciaire, mesure de sûreté, peine…)",
+  "fait l'objet de recherches ordonnées par une autorité judiciaire"
+];
+
+const INFRACTIONS = [
+  ["Atteintes aux biens", ["Vol par effraction / cambriolage","Tentative de vol par effraction","Vol simple","Vol à l'étalage","Vol avec violence","Vol de véhicule","Vol à la roulotte / dans véhicule","Dégradations / destructions","Incendie volontaire","Recel"]],
+  ["Atteintes aux personnes", ["Violences conjugales","Violences intrafamiliales (hors conjugales)","Violences volontaires","Rixe","Menaces / menaces de mort","Agression sexuelle","Harcèlement"]],
+  ["Ordre public / tranquillité", ["Différend familial","Différend de voisinage","Différend commercial","Tapage / nuisances sonores","Ivresse publique et manifeste","Outrage / rébellion","Port / détention d'arme","Usage / détention de stupéfiants"]],
+  ["Secours / autres", ["Personne en détresse / malaise","Découverte de cadavre","Disparition inquiétante","Personne vulnérable / fugue","Refus d'obtempérer","Autre"]]
+];
+const PTS_INF = new Set(["Vol par effraction / cambriolage","Tentative de vol par effraction","Vol avec violence","Vol de véhicule","Vol à la roulotte / dans véhicule","Dégradations / destructions","Incendie volontaire","Découverte de cadavre","Agression sexuelle","Autre"]);
+const ROLES = ["Victime","Mis en cause","Témoin","Requérant","Autre"];
+const VEH_TYPES = ["Véhicule léger (VL)","Véhicule utilitaire (VUL)","Poids lourd (PL)","Autocar / bus","Motocyclette","Cyclomoteur / scooter","Engin de déplacement personnel motorisé (trottinette…)","Vélo / VAE","Tracteur / engin agricole","Autre"];
+const MOB_TYPES = ["Piéton","Cycliste","Trottinette (EDPM)","Gyropode / monoroue","Roller / skate","Personne en fauteuil roulant","Autre"];
+const ETATS = ["Indemne","Blessé léger","Blessé grave (hospitalisé +24 h)","Décédé"];
+const IMPACTS = ["Avant","Avant gauche","Avant droit","Côté gauche","Côté droit","Arrière","Arrière gauche","Arrière droit","Toit / retournement","Sans choc"];
+const LETTER = i => String.fromCharCode(65+i);
+
+/* ====================== État ====================== */
+const KEY='interps.v1';
+const pad=n=>String(n).padStart(2,'0');
+const isoDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hhmm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function blank(){ const d=new Date(); return {
+  i:0, type:null, date:isoDate(d), debut:hhmm(d), lieu:'', geo:null, equipage:'',
+  ci:{cadre:null, motifs:[], p:{nationalite:'Française'}, doc:{}, ces:{}},
+  ps:{n:1, persons:[]},
+  avp:{nv:2, np:0, veh:[], pie:[], desc:{}},
+  clo:{}
+};}
+let S;
+try{ S=JSON.parse(sessionStorage.getItem(KEY)) || blank(); }catch(e){ S=blank(); }
+function save(){ try{ sessionStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function get(p){ return p.split('.').reduce((o,k)=>o==null?undefined:o[k], S); }
+function set(p,v){ const ks=p.split('.'); let o=S;
+  for(let i=0;i<ks.length-1;i++){ if(o[ks[i]]==null||typeof o[ks[i]]!=='object') o[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{}; o=o[ks[i]]; }
+  o[ks[ks.length-1]]=v; save(); }
+
+/* ====================== Mini-DOM ====================== */
+function h(tag, attrs, ...kids){ const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){ if(v==null||v===false) continue;
+    if(k==='class') e.className=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v);
+    else if(k==='value') e.value=v; else e.setAttribute(k, v===true?'':v); }
+  for(const k of kids.flat(9)){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); }
+  return e; }
+let REQ=[];
+const lblEl=(label,req)=>h('span',{class:'lbl'},label,req?h('i',{class:'req'},' *'):null);
+function group(title, rows, foot){ return h('div',{class:'group'}, title?h('div',{class:'gtitle'},title):null, h('div',{class:'card'},rows), foot?h('div',{class:'gfoot'},foot):null); }
+function note(title, text, kind){ return h('div',{class:'note '+(kind||'')}, title?h('b',null,title):null, text); }
+function fText(p,label,o={}){ if(o.req) REQ.push({p,label});
+  const inp=h('input',{type:o.type||'text',placeholder:o.ph||'',value:get(p)??'',list:o.list,inputmode:o.im,autocapitalize:o.caps||'sentences',autocomplete:'off'});
+  inp.addEventListener('input',()=>{ set(p,inp.value); if(o.onchange) o.onchange(); });
+  if(o.rerender) inp.addEventListener('change',rerender);
+  return h('label',{class:'row'+(o.stack?' stack':'')}, lblEl(label,o.req), inp); }
+function fArea(p,label,o={}){ if(o.req) REQ.push({p,label});
+  const t=h('textarea',{placeholder:o.ph||'',rows:o.rows||3}); t.value=get(p)??'';
+  t.addEventListener('input',()=>set(p,t.value));
+  return h('label',{class:'row stack'}, lblEl(label,o.req), t); }
+function fSelect(p,label,opts,o={}){ if(o.req) REQ.push({p,label});
+  const s=h('select',null, h('option',{value:''},'Choisir…'),
+    opts.map(x=>Array.isArray(x)? h('optgroup',{label:x[0]}, x[1].map(v=>h('option',{value:v},v))) : h('option',{value:x},x)));
+  s.value=get(p)??''; s.addEventListener('change',()=>{ set(p,s.value); if(o.rerender!==false) rerender(); });
+  return h('label',{class:'row'+(o.stack?' stack':'')}, lblEl(label,o.req), s); }
+function fSeg(p,label,opts,o={}){ if(o.req) REQ.push({p,label});
+  const cur=get(p);
+  const seg=h('div',{class:'seg'}, opts.map(x=>{ const [v,l]=Array.isArray(x)?x:[x,x];
+    return h('button',{type:'button',class:cur===v?'on':'',onclick:()=>{ set(p,v); rerender(); }},l); }));
+  return h('div',{class:'row'+(o.stack?' stack':'')}, lblEl(label,o.req), seg); }
+const fYN=(p,label,o={})=>fSeg(p,label,[['oui','Oui'],['non','Non']],o);
+function fSwitch(p,label,o={}){ if(o.req) REQ.push({p,label,bool:true});
+  const c=h('input',{type:'checkbox'}); c.checked=!!get(p);
+  c.addEventListener('change',()=>{ set(p,c.checked); if(o.rerender) rerender(); });
+  return h('label',{class:'row'}, h('span',{style:'flex:1'},label, o.req?h('i',{class:'req'},' *'):null), h('span',{class:'sw'},c,h('span'))); }
+function fChoices(p,opts,o={}){ if(o.req) REQ.push({p,label:o.label||'Choix'});
+  const cur=get(p);
+  return opts.map(x=>h('button',{type:'button',class:'choice'+(cur===x.v?' on':''),onclick:()=>{ set(p,x.v); if(o.onpick) o.onpick(x.v); rerender(); }},
+    x.ic?h('span',{class:'ic',style:`background:${x.c||'var(--accent)'}`},x.ic):null,
+    h('span',{class:'tx'},h('b',null,x.l),x.d?h('small',null,x.d):null), h('span',{class:'ck'},'✓'))); }
+function fMulti(p,opts){ const cur=get(p)||[];
+  return opts.map(v=>h('button',{type:'button',class:'choice multi'+(cur.includes(v)?' on':''),onclick:()=>{
+      const a=(get(p)||[]).slice(); const i=a.indexOf(v); i<0?a.push(v):a.splice(i,1); set(p,a); rerender(); }},
+    h('span',{class:'tx'},h('b',null,v)), h('span',{class:'ck'},'✓'))); }
+function fStepper(p,label,min,max,o={}){ const v=+get(p)||min;
+  const ch=d=>{ const n=Math.min(max,Math.max(min,(+get(p)||min)+d)); set(p,n); if(o.onchange) o.onchange(); rerender(); };
+  return h('div',{class:'row'}, h('span',{class:'lbl',style:'flex:1;max-width:none'},label),
+    h('div',{class:'stepper'}, h('button',{type:'button',onclick:()=>ch(-1)},'−'), h('b',null,v), h('button',{type:'button',onclick:()=>ch(1)},'+'))); }
+let natListAdded=false;
+function natList(){ if(natListAdded) return; natListAdded=true;
+  document.body.append(h('datalist',{id:'nats'}, NATS.map(n=>h('option',{value:n})))); }
+
+/* ====================== Blocs réutilisables ====================== */
+function identityRows(b, o={}){ natList(); const nat=get(b+'.nationalite');
+  if(nat==null) set(b+'.nationalite','Française');
+  return [
+    fText(b+'.nom','Nom',{req:!o.optional,caps:'characters',ph:'NOM'}),
+    fText(b+'.nomUsage',"Nom d'usage",{caps:'characters',ph:'facultatif'}),
+    fText(b+'.prenoms','Prénom(s)',{req:!o.optional,caps:'words'}),
+    fSeg(b+'.sexe','Sexe',[['M','M'],['F','F']]),
+    fText(b+'.ddn','Né(e) le',{type:'date'}),
+    fText(b+'.lieuNaiss','à',{ph:'Ville (département / pays)',caps:'words'}),
+    fText(b+'.nationalite','Nationalité',{req:!o.optional,list:'nats',ph:'Choisir ou saisir',rerender:true}),
+    fText(b+'.adresse','Adresse',{ph:'Domicile'}),
+    fText(b+'.tel','Téléphone',{type:'tel',im:'tel',ph:'facultatif'})
+  ]; }
+function docRows(b){ const pres=get(b+'.pres'); const rows=[fYN(b+'.pres',"Document d'identité présenté",{req:true})];
+  if(pres==='oui'){ rows.push(fSelect(b+'.type','Type de pièce',DOC_TYPES,{req:true}));
+    if(get(b+'.type')==='Autre document') rows.push(fText(b+'.autre','Préciser',{req:true}));
+    rows.push(fText(b+'.num','Numéro',{req:true,caps:'characters'}), fText(b+'.deliv','Délivré par',{ph:'Autorité / pays'}), fText(b+'.valid','Valable jusqu\'au',{type:'date'})); }
+  return rows; }
+
+/* ====================== Formatage du rapport ====================== */
+const fD=iso=>{ if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; };
+const fT=t=>t?t.replace(':','h'):'';
+const up=s=>(s||'').toString().trim().toUpperCase();
+const cap=s=>(s||'').toString().trim().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+function identite(p){ if(!p||!p.nom) return '(identité non renseignée)';
+  const ne=p.sexe==='F'?'née':(p.sexe==='M'?'né':'né(e)');
+  let s=`${up(p.nom)}${p.nomUsage?` (nom d'usage ${up(p.nomUsage)})`:''} ${cap(p.prenoms)}`;
+  if(p.sexe) s+=`, sexe ${p.sexe}`;
+  if(p.ddn||p.lieuNaiss) s+=`, ${ne}${p.ddn?` le ${fD(p.ddn)}`:''}${p.lieuNaiss?` à ${p.lieuNaiss.trim()}`:''}`;
+  if(p.nationalite) s+=`, de nationalité ${p.nationalite.trim().toLowerCase()}`;
+  if(p.adresse) s+=`, demeurant ${p.adresse.trim()}`;
+  if(p.tel) s+=`, tél. ${p.tel.trim()}`;
+  return s; }
+function docTxt(d){ if(!d||!d.pres) return "Présentation d'un document d'identité : non renseigné.";
+  if(d.pres==='non') return "Ne présente aucun document d'identité.";
+  const t=d.type==='Autre document'?(d.autre||'document'):(d.type||'document');
+  return `Présente : ${t.charAt(0).toLowerCase()+t.slice(1)} n° ${up(d.num)}${d.deliv?`, délivré(e) par ${d.deliv.trim()}`:''}${d.valid?`, valable jusqu'au ${fD(d.valid)}`:''}.`; }
+const H=t=>`\n${t.toUpperCase()}\n${'─'.repeat(Math.min(30,t.length))}`;
+const typeLabel={ci:"CONTRÔLE D'IDENTITÉ", ps:"INTERVENTION POLICE SECOURS", avp:"ACCIDENT DE LA VOIE PUBLIQUE"};
+function entete(){ const L=[];
+  L.push(`RAPPORT D'INTERVENTION – ${typeLabel[S.type]}`);
+  L.push('═'.repeat(30));
+  L.push(`Date : ${fD(S.date)}`);
+  L.push(`Début d'intervention : ${fT(S.debut)}`);
+  const c=S.clo||{};
+  L.push(`Fin d'intervention : ${c.finDate&&c.finDate!==S.date?fD(c.finDate)+' à ':''}${fT(c.fin)}`);
+  L.push(`Lieu : ${S.lieu||'non renseigné'}`);
+  if(S.geo) L.push(`Coordonnées GPS : ${S.geo.lat.toFixed(6)}, ${S.geo.lon.toFixed(6)} (précision ± ${S.geo.acc} m)`);
+  if(S.equipage) L.push(`Équipage : ${S.equipage}`);
+  return L; }
+function cloture(){ const c=S.clo||{}; const L=[H('Avis OPJ et clôture')];
+  if(c.opj==='oui') L.push(`Avis OPJ : OUI${c.opjNom?` – ${c.opjNom}`:''}${c.opjH?`, avisé à ${fT(c.opjH)}`:''}.${c.opjInstr?`\nInstructions reçues : ${c.opjInstr.trim()}`:''}`);
+  else L.push('Avis OPJ : NON.');
+  if(c.obs) L.push(`Observations / suites : ${c.obs.trim()}`);
+  L.push(`Fin d'intervention validée à ${fT(c.fin)}${c.finDate&&c.finDate!==S.date?` le ${fD(c.finDate)}`:''}.`);
+  return L; }
+
+/* ---------- Rapport : contrôle d'identité ---------- */
+function rapportCI(){ const ci=S.ci, L=entete(), p=ci.p||{}, d=ci.doc||{};
+  L.push(H('Cadre juridique'));
+  L.push(`Contrôle d'identité effectué sur le fondement de ${CTRL_REF[ci.cadre]||'(non renseigné)'}.`);
+  L.push("Rappel – art. 78-1 CPP : toute personne se trouvant sur le territoire national doit accepter de se prêter à un contrôle d'identité effectué dans les conditions prévues par la loi.");
+  if(ci.cadre==='al1'){ L.push(`Raison(s) plausible(s) de soupçonner que la personne ${(ci.motifs||[]).join(' ; ')}.`); if(ci.elements) L.push(`Éléments objectifs : ${ci.elements.trim()}`); }
+  if(['al7','r22','r21'].includes(ci.cadre)){
+    L.push(`Réquisitions écrites du procureur de la République${ci.rqParquet?` près le TJ de ${ci.rqParquet.trim()}`:''}${ci.rqRef?`, réf. ${ci.rqRef.trim()}`:''}${ci.rqDate?`, en date du ${fD(ci.rqDate)}`:''} – en possession de l'équipage : OUI.`);
+    if(ci.rqInf) L.push(`Infractions visées : ${ci.rqInf.trim()}`);
+    if(ci.rqLieux) L.push(`Lieux et période : ${ci.rqLieux.trim()}`);
+  }
+  if(ci.cadre==='al8' && ci.ordrePublic) L.push(`Circonstances caractérisant le risque d'atteinte à l'ordre public : ${ci.ordrePublic.trim()}`);
+  if(ci.cadre==='al9' && ci.frontiere) L.push(`Lieu / point de passage : ${ci.frontiere.trim()}`);
+  if(ci.cadre==='ces' && ci.elemEtr) L.push(`Éléments objectifs extérieurs à la personne faisant apparaître sa qualité d'étranger : ${ci.elemEtr.trim()}`);
+  if(ci.circ) L.push(`Circonstances du contrôle : ${ci.circ.trim()}`);
+  L.push(H('Personne contrôlée'));
+  L.push(identite(p));
+  L.push(H("Justification de l'identité"));
+  L.push(docTxt(d));
+  if(d.pres==='non'){
+    if(d.suite==='moyen') L.push(`Identité justifiée par tout moyen : ${(d.moyen||'').trim()}`);
+    if(d.suite==='verif'){ L.push(`${d.refus?"Refus de justifier de son identité. ":''}Vérification d'identité (art. 78-3 CPP) : conduit(e) au service à ${fT(d.vH)||'…'}${d.vOPJ?` et présenté(e) à l'OPJ ${d.vOPJ.trim()}`:''}.`);
+      L.push(`Procureur de la République informé : ${d.vProc?'OUI':'NON'}. Droits notifiés (aviser le procureur, prévenir sa famille ou la personne de son choix) : ${d.vDroits?'OUI':'NON'}.`);
+      L.push("Rappel : la rétention ne peut excéder le temps strictement nécessaire, dans la limite de 4 heures à compter du début du contrôle (8 heures à Mayotte et en Guyane).");
+      if(d.vFin) L.push(`Fin de la vérification : ${fT(d.vFin)}${d.vRes?` – ${d.vRes.trim()}`:''}.`); }
+  }
+  if(cesedaNeeded()){ const c=ci.ces||{};
+    L.push(H('Situation administrative – CESEDA'));
+    L.push("Art. L. 812-1 CESEDA : l'étranger doit être en mesure de présenter, à toute réquisition, les pièces ou documents sous couvert desquels il est autorisé à circuler ou à séjourner en France.");
+    if(isEU(p.nationalite)) L.push("Ressortissant d'un État de l'Union européenne, de l'EEE ou de la Suisse : bénéficiaire du droit de libre circulation.");
+    const fd={'2':"art. L. 812-2, 2°, CESEDA – contrôle des titres à la suite du contrôle d'identité",'1':"art. L. 812-2, 1°, CESEDA – contrôle des titres hors contrôle d'identité",'3':"art. L. 812-2, 3°, CESEDA – zone frontalière / points de passage"}[c.fond];
+    if(fd) L.push(`Fondement du contrôle des titres : ${fd}.`);
+    if(c.elem) L.push(`Éléments objectifs, extérieurs à la personne même de l'intéressé(e), faisant apparaître sa qualité d'étranger : ${c.elem.trim()}`);
+    if(c.pres==='oui'){ const t=c.titre==='Autre'?(c.titreAutre||'titre'):(c.titre||'titre');
+      L.push(`Présente : ${t}${c.num?` n° ${up(c.num)}`:''}${c.deliv?`, délivré par ${c.deliv.trim()}`:''}${c.valid?`, valable jusqu'au ${fD(c.valid)}`:''}.`);
+      const exp=c.valid && c.valid < (S.date||isoDate(new Date()));
+      L.push(`Situation : ${c.regul==='oui'?'droit au séjour / à la circulation justifié.':(c.regul==='non'?'droit au séjour NON justifié.':'non déterminée.')}${exp?' (Titre expiré à la date du contrôle.)':''}`);
+    } else if(c.pres==='non') L.push("Ne présente aucun document l'autorisant à circuler ou à séjourner en France.");
+    if(c.fichiers) L.push(`Consultations : ${c.fichiers.trim()}`);
+    if(c.mesure==='retenue'){
+      L.push(`Placement en retenue pour vérification du droit de circulation ou de séjour (art. L. 813-1 CESEDA) à ${fT(c.rH)||'…'}${c.rOPJ?`, sur décision de l'OPJ ${c.rOPJ.trim()}`:''}.`);
+      L.push(`Procureur de la République informé dès le début de la retenue (art. L. 813-4) : ${c.rProc?'OUI':'NON'}.`);
+      L.push(`Notification des motifs, de la durée maximale et des droits (art. L. 813-5) dans une langue comprise${c.rLangue?` (${c.rLangue.trim()})`:''} : ${c.rDroits?'OUI':'NON'} – interprète, avocat, examen médical, prévenir la personne de son choix et les autorités consulaires.`);
+      L.push("Rappel : durée maximale de 24 heures à compter du début du contrôle ; le temps passé en vérification d'identité (art. 78-3 CPP) s'impute sur cette durée.");
+    } else if(c.mesure==='opj') L.push("Situation portée à la connaissance de l'OPJ pour suites à donner.");
+    else if(c.mesure==='aucune') L.push('Aucune mesure administrative.');
+  }
+  L.push(...cloture()); return L.join('\n'); }
+
+/* ---------- Rapport : police secours ---------- */
+function rapportPS(){ const ps=S.ps, L=entete();
+  L.push(H('Nature de l\'intervention'));
+  L.push(`Motif : ${ps.inf==='Autre'?(ps.infAutre||'autre'):ps.inf}.`);
+  if(ps.faits) L.push(`Constatations / faits : ${ps.faits.trim()}`);
+  if(PTS_INF.has(ps.inf)){ if(ps.pts==='oui') L.push(`Police technique et scientifique (PTS) avisée : OUI${ps.ptsH?` à ${fT(ps.ptsH)}`:''}${ps.ptsObs?` – ${ps.ptsObs.trim()}`:''}.`);
+    else if(ps.pts==='non') L.push(`PTS avisée : NON${ps.ptsObs?` – ${ps.ptsObs.trim()}`:''}.`); }
+  if(ps.inf==='Violences conjugales'){
+    if(ps.vifQ==='oui') L.push(`Questionnaire d'évaluation du danger présenté à la victime : OUI${ps.vifObs?` – ${ps.vifObs.trim()}`:''}.`);
+    else if(ps.vifQ==='non') L.push(`Questionnaire d'évaluation du danger présenté à la victime : NON${ps.vifObs?` – motif : ${ps.vifObs.trim()}`:''}.`);
+    if(ps.vifEnf) L.push(`Présence d'enfants au domicile : ${ps.vifEnf.toUpperCase()}.`);
+    if(ps.vifArme) L.push(`Arme(s) au domicile : ${ps.vifArme.toUpperCase()}.`); }
+  L.push(H(`Personnes concernées (${ps.n})`));
+  for(let i=0;i<ps.n;i++){ const p=ps.persons[i]||{};
+    L.push(`${i+1}. ${(p.role||'Personne').toUpperCase()} : ${identite(p)}`);
+    L.push(`   ${docTxt(p.doc)}`); }
+  L.push(...cloture()); return L.join('\n'); }
+
+/* ---------- Rapport : AVP ---------- */
+const deE=x=>{ x=(x||'…').trim(); return /^[aeiouyhàâéèêîïôûAEIOUYHÀÂÉÈÊÎÏÔÛ]/.test(x)?`d'${x}`:`de ${x}`; };
+const nm=p=>`${up(p.nom)} ${cap(p.prenoms)}`.trim()||'identité non renseignée';
+const yn=v=>v==='oui'?'OUI':(v==='non'?'NON':'non renseigné');
+function destPers(d){ if(!d||!d.m) return 'destination non renseignée';
+  return ({propres:'repart par ses propres moyens', sp:`pris(e) en charge par les sapeurs-pompiers${d.hop?` – transporté(e) vers ${d.hop}`:''}`,
+    samu:`pris(e) en charge par le SAMU / SMUR${d.hop?` – transporté(e) vers ${d.hop}`:''}`, gav:`placé(e) en garde à vue${d.prec?` (${d.prec})`:''}`,
+    deces:`décédé(e)${d.prec?` – ${d.prec}`:''}`, autre:d.prec||'autre'})[d.m]; }
+function destVeh(d){ if(!d||!d.m) return 'destination non renseignée';
+  return ({prop:`pris en charge par son propriétaire ou un tiers${d.prec?` (${d.prec})`:''}`, fourr:`pris en charge par la fourrière${d.prec?` (${d.prec})`:''}`,
+    assur:`pris en charge par l'assureur${d.prec?` (${d.prec})`:''}`, place:`laissé sur place${d.prec?` (${d.prec})`:''}`})[d.m]; }
+function rapportAVP(){ const a=S.avp, L=entete();
+  L.push(H('Nature de l\'accident'));
+  const g={blesses:'avec blessé(s)',deces:'avec décès',both:'avec blessé(s) et décès'}[a.grav];
+  L.push(`Accident ${a.mode==='corp'?`corporel ${g||''}`:'matériel'} impliquant ${a.nv} véhicule(s)${a.np?` et ${a.np} piéton(s) / usager(s) de mobilité douce`:''}.`);
+  for(let i=0;i<a.nv;i++){ const v=a.veh[i]||{}, pp=v.persons||[];
+    L.push(H(`Véhicule ${LETTER(i)}`));
+    L.push(`${[v.type||'Type non renseigné', [up(v.marque),(v.modele||'').trim()].filter(Boolean).join(' ')].filter(Boolean).join(' – ')} – immatriculé ${up(v.immat)||'…'}.`);
+    L.push(`Assurance valide : ${yn(v.assur)}${v.assureur?` (${v.assureur.trim()}${v.police?`, contrat n° ${v.police.trim()}`:''})`:''}. Contrôle technique à jour : ${v.ct==='na'?'non soumis':yn(v.ct)}.`);
+    const c=pp[0]||{};
+    L.push(`Conducteur : ${identite(c)}`);
+    L.push(`  Permis de conduire : ${({valide:'valide',invalide:'NON valide (suspendu / annulé / invalidé)',sans:'SANS permis'})[c.permis]||'non renseigné'}${c.permisNum?` – n° ${up(c.permisNum)}${c.permisCat?`, cat. ${up(c.permisCat)}`:''}`:''}.`);
+    L.push(`  Dépistage alcoolémie : ${c.alc==='oui'?`réalisé – ${c.alcRes==='pos'?`POSITIF${c.alcTaux?` (${c.alcTaux})`:''}`:'négatif'}`:'non réalisé'}${c.alc!=='oui'&&c.alcPq?` (${c.alcPq})`:''}.`);
+    L.push(`  Dépistage stupéfiants : ${c.stu==='oui'?`réalisé – ${c.stuRes==='pos'?`POSITIF${c.stuProd?` (${c.stuProd})`:''}`:'négatif'}`:'non réalisé'}${c.stu!=='oui'&&c.stuPq?` (${c.stuPq})`:''}.`);
+    if(c.etat) L.push(`  État : ${c.etat.toLowerCase()}.`);
+    for(let j=1;j<pp.length;j++){ L.push(`Passager ${j}${pp[j].place?` (${pp[j].place})`:''} : ${identite(pp[j])}${pp[j].etat?` – ${pp[j].etat.toLowerCase()}`:''}.`); }
+  }
+  for(let j=0;j<a.np;j++){ const p=a.pie[j]||{};
+    L.push(H(`Usager P${j+1} – ${p.kind||'Piéton'}`));
+    L.push(`${identite(p)}${p.etat?` – ${p.etat.toLowerCase()}`:''}.`); }
+  L.push(H('Déroulement de l\'accident'));
+  for(let i=0;i<a.nv;i++){ const v=a.veh[i]||{};
+    L.push(`Le véhicule ${LETTER(i)} circulait ${v.voie?`sur ${v.voie.trim()} `:''}en provenance ${deE(v.de)} en direction ${deE(v.vers)}${v.manoeuvre?` (${v.manoeuvre.trim()})`:''}.`); }
+  for(let j=0;j<a.np;j++){ const p=a.pie[j]||{};
+    L.push(`L'usager P${j+1} (${(p.kind||'piéton').toLowerCase()}) se déplaçait ${deE(p.de)} vers ${p.vers||'…'}${p.lieuTrav?` (${p.lieuTrav.trim()})`:''}.`); }
+  const ch=[]; for(let i=0;i<a.nv;i++){ const v=a.veh[i]||{}; if(v.choc) ch.push(`véhicule ${LETTER(i)} : ${v.choc.toLowerCase()}`); }
+  if(ch.length) L.push(`Points de choc – ${ch.join(' ; ')}.`);
+  const d=a.desc||{};
+  if(d.choc) L.push(`Choc : ${d.choc.trim()}`);
+  if(d.recit) L.push(`Description : ${d.recit.trim()}`);
+  const cond=[d.meteo&&`météo ${d.meteo.toLowerCase()}`, d.lum&&`luminosité ${d.lum.toLowerCase()}`, d.chaus&&`chaussée ${d.chaus.toLowerCase()}`].filter(Boolean);
+  if(cond.length) L.push(`Conditions : ${cond.join(', ')}.`);
+  L.push(H('Destination des véhicules'));
+  for(let i=0;i<a.nv;i++) L.push(`Véhicule ${LETTER(i)} : ${destVeh((a.veh[i]||{}).dest)}.`);
+  L.push(H('Destination des personnes'));
+  for(let i=0;i<a.nv;i++){ (a.veh[i]?.persons||[]).forEach((p,j)=>L.push(`${LETTER(i)}${j===0?' conducteur':` passager ${j}`} – ${nm(p)} : ${destPers(p.dest)}.`)); }
+  for(let j=0;j<a.np;j++){ const p=a.pie[j]||{}; L.push(`P${j+1} – ${nm(p)} : ${destPers(p.dest)}.`); }
+  L.push(...cloture()); return L.join('\n'); }
+
+/* ====================== Étapes ====================== */
+function cesedaNeeded(){ return S.type==='ci' && (S.ci.cadre==='ces' || isEtranger(S.ci.p?.nationalite)); }
+function ensurePS(){ const ps=S.ps; ps.persons=ps.persons||[]; while(ps.persons.length<ps.n) ps.persons.push({role:ps.persons.length?'':'Victime',nationalite:'Française',doc:{}}); }
+function ensureAVP(){ const a=S.avp; a.veh=a.veh||[]; a.pie=a.pie||[];
+  while(a.veh.length<a.nv) a.veh.push({nb:1,persons:[]});
+  a.veh.forEach(v=>{ v.persons=v.persons||[]; while(v.persons.length<(v.nb||1)) v.persons.push({nationalite:'Française'}); });
+  while(a.pie.length<a.np) a.pie.push({kind:'Piéton',nationalite:'Française'}); }
+
+const stStart={ t:'Nouvelle intervention', s:"Type, heure de début et lieu", r(){ return [
+  group("Type d'intervention", fChoices('type',[
+    {v:'ci',ic:'🪪',c:'#007aff',l:"Contrôle d'identité",d:'Art. 78-1 et s. CPP – dispositions CESEDA'},
+    {v:'ps',ic:'🚓',c:'#ff3b30',l:'Intervention police secours',d:'Infraction, personnes, documents'},
+    {v:'avp',ic:'💥',c:'#ff9500',l:'Accident de la voie publique (AVP)',d:'Matériel ou corporel, véhicules, piétons'}],{req:true,label:"Type d'intervention"})),
+  group('Début', [fText('date','Date',{type:'date',req:true}), fText('debut','Heure de début',{type:'time',req:true})]),
+  group('Lieu', [fArea('lieu','Adresse / lieu',{req:true,rows:2,ph:'N°, voie, commune'}),
+    h('div',{class:'btnrow'}, h('button',{type:'button',class:'btn small',onclick:geoloc},'📍 Géolocaliser l\'appareil'),
+      h('span',{class:'geo',id:'geoSt',style:'align-self:center'}, S.geo?`GPS ${S.geo.lat.toFixed(5)}, ${S.geo.lon.toFixed(5)} (± ${S.geo.acc} m)`:''))]),
+  group('Équipage', [fText('equipage','Indicatif / agents',{ph:'facultatif'})])
+]; }};
+
+/* ---- Contrôle d'identité ---- */
+const ciCadre={ t:'Type de contrôle', s:"Fondement juridique (art. 78-2 et s. CPP / CESEDA)", r(){ const c=S.ci.cadre, def=CTRL.find(x=>x.v===c); const out=[
+  group('Fondement', fChoices('ci.cadre',CTRL,{req:true,label:'Type de contrôle',onpick:()=>setTimeout(()=>{ const g=main.querySelectorAll('.group,.note')[1]; if(g) g.scrollIntoView({behavior:'smooth',block:'start'}); },60)}))];
+  if(def?.req){ out.push(note('⚠️ Contrôle sur réquisitions', "Le contrôle n'est régulier que dans les lieux, pour la période et les infractions fixés par les réquisitions écrites du procureur de la République. Vous devez en disposer.", 'warn'));
+    out.push(group('Réquisitions écrites', [fSwitch('ci.rqOk',"Je dispose des réquisitions écrites du procureur",{req:true}),
+      fText('ci.rqParquet','Parquet (TJ de)',{caps:'words'}), fText('ci.rqRef','Référence / n°'), fText('ci.rqDate','En date du',{type:'date'}),
+      fArea('ci.rqInf','Infractions visées',{rows:2}), fArea('ci.rqLieux','Lieux et période',{rows:2,req:true,ph:'Ex. : quartier X, du 13/12 18h au 14/12 6h'})])); }
+  if(c==='al1') out.push(group('Raison(s) plausible(s) de soupçonner que la personne…', fMulti('ci.motifs',AL1_MOTIFS)), group(null,[fArea('ci.elements','Éléments objectifs et individualisés',{req:true,ph:'Comportement observé, signalement, flagrance…'})]));
+  if(c==='al8') out.push(group(null,[fArea('ci.ordrePublic',"Risque d'atteinte à l'ordre public",{req:true,ph:'Circonstances précises de temps et de lieu'})]), note(null,"Le contrôle administratif doit être lié à un risque d'atteinte à l'ordre public, apprécié au regard des circonstances (lieu, moment, événements), et non au comportement de la personne."));
+  if(c==='al9') out.push(group(null,[fText('ci.frontiere','Lieu / point de passage',{req:true,stack:true,ph:'Bande frontalière, gare, aéroport, port…'})]), note(null,"Le contrôle ne peut être systématique ; il vise à vérifier le respect des obligations de détention, de port et de présentation des titres et documents."));
+  if(c==='ces') out.push(group(null,[fArea('ci.elemEtr',"Éléments objectifs faisant apparaître la qualité d'étranger",{req:true,ph:"Circonstances extérieures à la personne même (jamais l'apparence physique)"})]), note(null,"L. 812-2 1° CESEDA : contrôle limité à 6 heures consécutives dans un même lieu, sans contrôle systématique des personnes présentes.", 'warn'));
+  if(c) out.push(group(null,[fArea('ci.circ','Circonstances du contrôle',{rows:3,ph:'facultatif'})]));
+  return out; },
+  v(){ if(S.ci.cadre==='al1' && !(S.ci.motifs||[]).length) return 'Cochez au moins une raison plausible de soupçonner.'; } };
+const ciIdent={ t:'Identité', s:'Personne contrôlée', r(){ const out=[group('Personne contrôlée', identityRows('ci.p'))];
+  const n=S.ci.p?.nationalite;
+  if(isEtranger(n)) out.push(note('🌍 Ressortissant étranger', isEU(n)?"Citoyen UE / EEE / Suisse : une fenêtre CESEDA (droit de circulation) suivra.":"Une fenêtre CESEDA (contrôle des titres de séjour) suivra.", 'warn'));
+  return out; }};
+const ciDoc={ t:"Document d'identité", s:'Justification de l\'identité', r(){ const b='ci.doc', d=S.ci.doc||{}; const out=[group('Pièce présentée', docRows(b))];
+  if(d.pres==='non'){
+    out.push(group('Suite donnée', fChoices(b+'.suite',[
+      {v:'moyen',ic:'✅',c:'#34c759',l:'Identité justifiée par tout moyen',d:'Témoin, document sans photo, consultation de fichiers…'},
+      {v:'verif',ic:'🏢',c:'#ff9500',l:"Vérification d'identité – art. 78-3 CPP",d:"Refus ou impossibilité de justifier : retenue sur place ou au service, 4 h max."}],{req:true,label:'Suite donnée'})));
+    if(d.suite==='moyen') out.push(group(null,[fArea(b+'.moyen','Moyen de justification',{req:true,rows:2})]));
+    if(d.suite==='verif'){ out.push(group('Vérification (art. 78-3)', [fSwitch(b+'.refus','Refus de justifier de son identité'), fText(b+'.vH','Conduit au service à',{type:'time',req:true}),
+      fText(b+'.vOPJ','Présenté à l\'OPJ',{ph:'Nom / grade'}), fSwitch(b+'.vProc','Procureur de la République informé'), fSwitch(b+'.vDroits','Droits notifiés (procureur, famille / personne de son choix)'),
+      fText(b+'.vFin','Fin de la vérification',{type:'time'}), fArea(b+'.vRes','Résultat',{rows:2,ph:'Identité établie, consultation FPR / FAED…'})]),
+      note(null,"Durée maximale : 4 heures à compter du début du contrôle (8 heures à Mayotte et en Guyane). Pour un mineur, l'information du représentant légal est obligatoire.",'warn')); }
+  }
+  return out; }};
+const ciCeseda={ t:'Dispositions CESEDA', s:"Contrôle du droit de circulation ou de séjour", r(){ const n=S.ci.p?.nationalite, c=S.ci.ces||{}, b='ci.ces', out=[];
+  if(S.ci.cadre==='ces' && !c.fond) set(b+'.fond','1');
+  out.push(note('Art. L. 812-1 CESEDA', "L'étranger doit être en mesure de présenter, à toute réquisition d'un OPJ ou, sous son contrôle, d'un APJ / APJA, les pièces ou documents sous couvert desquels il est autorisé à circuler ou à séjourner en France."));
+  if(isEU(n)) out.push(note('Citoyen UE / EEE / Suisse',"Droit de libre circulation : la justification se fait par une carte d'identité ou un passeport en cours de validité.",'ok'));
+  out.push(group('Fondement du contrôle des titres', fChoices(b+'.fond',[
+    {v:'2',l:"L. 812-2 2° – À la suite du contrôle d'identité",d:"Contrôle d'identité préalable régulier (art. 78-1 et s. CPP) + éléments objectifs extérieurs à la personne."},
+    {v:'1',l:"L. 812-2 1° – Hors contrôle d'identité",d:'6 heures consécutives max. dans un même lieu, pas de contrôle systématique.'},
+    {v:'3',l:'L. 812-2 3° – Zone frontalière / points de passage',d:'Bande frontalière, ports, aéroports, gares ouverts au trafic international.'}],{req:true,label:'Fondement du contrôle des titres'})));
+  out.push(group(null,[fArea(b+'.elem',"Éléments objectifs extérieurs à la personne faisant apparaître sa qualité d'étranger",{req:true,rows:3,ph:"Ex. : présentation d'un passeport étranger, déclaration spontanée…"})],
+    "Ces éléments ne peuvent jamais résulter de l'apparence physique, de la langue ou de l'origine supposée."));
+  const rows=[fYN(b+'.pres','Titre / document présenté',{req:true})];
+  if(c.pres==='oui'){ rows.push(fSelect(b+'.titre','Nature',TITRES,{req:true}));
+    if(c.titre==='Autre') rows.push(fText(b+'.titreAutre','Préciser',{req:true}));
+    rows.push(fText(b+'.num','Numéro',{caps:'characters'}), fText(b+'.deliv','Délivré par',{ph:'Préfecture / État'}), fText(b+'.valid',"Valable jusqu'au",{type:'date',rerender:true}));
+    rows.push(fYN(b+'.regul','Droit au séjour justifié',{req:true})); }
+  out.push(group('Titre de séjour / document de circulation', rows));
+  if(c.pres==='oui' && c.valid && c.valid < S.date) out.push(note('⚠️ Titre expiré', `Le document a expiré le ${fD(c.valid)}.`, 'err'));
+  out.push(group(null,[fArea(b+'.fichiers','Consultations (AGDREF, FPR, VIS, SIS…)',{rows:2,ph:'facultatif'})]));
+  if(c.pres==='non' || c.regul==='non'){
+    out.push(group('Mesure', fChoices(b+'.mesure',[
+      {v:'retenue',ic:'🔒',c:'#ff3b30',l:'Retenue pour vérification – art. L. 813-1',d:'24 h max. à compter du début du contrôle, sur décision d\'un OPJ.'},
+      {v:'opj',ic:'📞',c:'#ff9500',l:"Situation signalée à l'OPJ",d:'Pour suites à donner'},
+      {v:'aucune',ic:'—',c:'#8e8e93',l:'Aucune mesure'}],{req:true,label:'Mesure'})));
+    if(c.mesure==='retenue') out.push(group('Retenue (L. 813-1 et s.)',[fText(b+'.rH','Début de la retenue',{type:'time',req:true}), fText(b+'.rOPJ','OPJ décisionnaire',{ph:'Nom / grade'}),
+      fSwitch(b+'.rProc','Procureur informé dès le début (L. 813-4)'), fText(b+'.rLangue','Langue de notification',{ph:'Ex. : arabe, anglais…'}),
+      fSwitch(b+'.rDroits','Droits notifiés (L. 813-5) : interprète, avocat, médecin, prévenir un proche et le consulat')]),
+      note(null,"La durée de la vérification d'identité (art. 78-3 CPP) s'impute sur les 24 heures de retenue. L'étranger ne peut être retenu que le temps strictement exigé par l'examen de son droit au séjour.",'warn'));
+  }
+  return out; }};
+
+/* ---- Police secours ---- */
+const psInf={ t:'Infraction / motif', s:"Nature de l'intervention", r(){ const out=[group('Motif', [fSelect('ps.inf','Infraction',INFRACTIONS,{req:true,stack:true})])];
+  if(S.ps.inf==='Autre') out.push(group(null,[fText('ps.infAutre','Préciser',{req:true,stack:true})]));
+  out.push(group(null,[fArea('ps.faits','Constatations / faits',{rows:4,ph:'facultatif'})]));
+  return out; }};
+const psPts={ t:'Police technique', s:'Avis à la PTS', r(){ return [group(S.ps.inf, [fYN('ps.pts','PTS avisée',{req:true}),
+  S.ps.pts==='oui'?fText('ps.ptsH','Heure de l\'avis',{type:'time'}):null,
+  fArea('ps.ptsObs',S.ps.pts==='non'?'Motif (facultatif)':'Observations (passage prévu, gel des lieux…)',{rows:2})])]; }};
+const psVif={ t:'Violences conjugales', s:"Questionnaire d'évaluation du danger", r(){ return [
+  note(null,"Le questionnaire d'évaluation du danger (grille) doit être proposé à la victime lors de l'intervention."),
+  group('Victime', [fYN('ps.vifQ','Questionnaire présenté à la victime',{req:true}),
+    fArea('ps.vifObs',S.ps.vifQ==='non'?'Motif (refus, victime absente…)':'Observations',{rows:2}),
+    fYN('ps.vifEnf','Enfant(s) présent(s) au domicile'), fYN('ps.vifArme','Arme(s) au domicile')])]; }};
+const psCount={ t:'Personnes', s:'Nombre de personnes à renseigner', r(){ return [group(null,[fStepper('ps.n','Nombre de personnes',1,20,{onchange:ensurePS})])]; }};
+const psPerson=i=>({ t:`Personne ${i+1} / ${S.ps.n}`, s:'Identité', r(){ ensurePS(); const b=`ps.persons.${i}`; return [
+  group('Qualité', [fSelect(b+'.role','Qualité',ROLES,{req:true})]), group('Identité', identityRows(b))]; }});
+const psDoc=i=>({ t:`Document – personne ${i+1}`, s:(()=>{ const p=S.ps.persons[i]||{}; return `${up(p.nom)} ${cap(p.prenoms)}`.trim()||'Justification de l\'identité'; })(),
+  r(){ return [group('Pièce présentée', docRows(`ps.persons.${i}.doc`))]; }});
+
+/* ---- AVP ---- */
+const avpType={ t:"Type d'accident", s:'Matériel ou corporel', r(){ const out=[group('Nature', fChoices('avp.mode',[
+  {v:'mat',ic:'🚗',c:'#007aff',l:'Accident matériel',d:'Dégâts matériels uniquement'},
+  {v:'corp',ic:'🚑',c:'#ff3b30',l:'Accident corporel',d:'Au moins une victime'}],{req:true,label:"Type d'accident"}))];
+  if(S.avp.mode==='corp') out.push(group('Gravité', fChoices('avp.grav',[{v:'blesses',l:'Blessé(s)'},{v:'deces',l:'Décès'},{v:'both',l:'Blessé(s) et décès'}],{req:true,label:'Gravité'})));
+  return out; }};
+const avpConfig={ t:'Configuration', s:'Véhicules et usagers vulnérables', r(){ return [group(null,[
+  fStepper('avp.nv','Nombre de véhicules',1,12,{onchange:ensureAVP}),
+  fStepper('avp.np','Piétons / usagers mobilité douce',0,8,{onchange:ensureAVP})],
+  "Les véhicules seront désignés A, B, C… et les piétons / usagers P1, P2…")]; }};
+const avpOcc={ t:'Occupants', s:'Nombre de personnes par véhicule (conducteur inclus)', r(){ ensureAVP();
+  return [group(null, S.avp.veh.slice(0,S.avp.nv).map((v,i)=>fStepper(`avp.veh.${i}.nb`,`Véhicule ${LETTER(i)}`,1,9,{onchange:ensureAVP})))]; }};
+const avpVeh=i=>({ t:`Véhicule ${LETTER(i)}`, s:'Véhicule, conducteur et passagers', r(){ ensureAVP(); const b=`avp.veh.${i}`, v=S.avp.veh[i], c=`${b}.persons.0`, cd=v.persons[0]||{}; const out=[
+  group('Véhicule', [fSelect(b+'.type','Type',VEH_TYPES,{req:true}), fText(b+'.marque','Marque',{caps:'characters'}), fText(b+'.modele','Modèle'),
+    fText(b+'.immat','Immatriculation',{caps:'characters',ph:'AA-123-AA'}), fYN(b+'.assur','Assurance valide',{req:true}),
+    fText(b+'.assureur','Assureur'), fText(b+'.police','N° de contrat'), fSeg(b+'.ct','Contrôle technique à jour',[['oui','Oui'],['non','Non'],['na','Non soumis']],{req:true,stack:true})]),
+  group('Conducteur – identité', identityRows(c)),
+  group('Conducteur – permis et dépistages', [
+    fSeg(c+'.permis','Permis',[['valide','Valide'],['invalide','Non valide'],['sans','Sans']],{req:true,stack:true}),
+    cd.permis&&cd.permis!=='sans'?fText(c+'.permisNum','N° de permis',{caps:'characters'}):null,
+    cd.permis&&cd.permis!=='sans'?fText(c+'.permisCat','Catégorie(s)',{caps:'characters',ph:'B, A…'}):null,
+    fYN(c+'.alc','Test d\'alcoolémie réalisé',{req:true}),
+    cd.alc==='oui'?fSeg(c+'.alcRes','Résultat',[['neg','Négatif'],['pos','Positif']],{req:true}):null,
+    cd.alc==='oui'&&cd.alcRes==='pos'?fText(c+'.alcTaux','Taux',{ph:'mg/l air expiré'}):null,
+    cd.alc==='non'?fText(c+'.alcPq','Motif',{ph:'Ex. : transporté à l\'hôpital (prise de sang)'}):null,
+    fYN(c+'.stu','Test stupéfiants réalisé',{req:true}),
+    cd.stu==='oui'?fSeg(c+'.stuRes','Résultat',[['neg','Négatif'],['pos','Positif']],{req:true}):null,
+    cd.stu==='oui'&&cd.stuRes==='pos'?fText(c+'.stuProd','Produit(s)',{ph:'THC, cocaïne…'}):null,
+    cd.stu==='non'?fText(c+'.stuPq','Motif',{ph:'facultatif'}):null,
+    S.avp.mode==='corp'?fSelect(c+'.etat','État',ETATS):null])];
+  for(let j=1;j<v.persons.length;j++){ const pb=`${b}.persons.${j}`;
+    out.push(group(`Passager ${j}`, [...identityRows(pb,{optional:true}), fText(pb+'.place','Place',{ph:'Avant droit, arrière…'}), S.avp.mode==='corp'?fSelect(pb+'.etat','État',ETATS):null])); }
+  return out; }});
+const avpPie=j=>({ t:`Usager P${j+1}`, s:'Piéton / usager de mobilité douce', r(){ ensureAVP(); const b=`avp.pie.${j}`; return [
+  group('Catégorie', [fSelect(b+'.kind','Type d\'usager',MOB_TYPES,{req:true}), S.avp.mode==='corp'?fSelect(b+'.etat','État',ETATS):null]),
+  group('Identité', identityRows(b))]; }});
+const avpDesc={ t:"Description de l'accident", s:'Provenance, direction et choc', r(){ ensureAVP(); const out=[];
+  S.avp.veh.slice(0,S.avp.nv).forEach((v,i)=>{ const b=`avp.veh.${i}`;
+    out.push(group(`Véhicule ${LETTER(i)}`, [fText(b+'.voie','Circulait sur',{ph:'Voie, sens'}), fText(b+'.de','Arrivant de',{req:true}), fText(b+'.vers','En direction de',{req:true}),
+      fText(b+'.manoeuvre','Manœuvre',{ph:'Tout droit, tourne à gauche…'}), fSelect(b+'.choc','Point de choc',IMPACTS)])); });
+  S.avp.pie.slice(0,S.avp.np).forEach((p,j)=>{ const b=`avp.pie.${j}`;
+    out.push(group(`P${j+1} – ${p.kind||'Piéton'}`, [fText(b+'.de','Se déplaçait de',{req:true}), fText(b+'.vers','Vers',{req:true}), fText(b+'.lieuTrav','Précision',{ph:'Sur passage piéton, piste cyclable…'})])); });
+  out.push(group('Choc et circonstances', [fArea('avp.desc.choc','Choc au niveau de',{req:true,rows:2,ph:'Ex. : avant droit du véhicule A contre côté gauche du véhicule B'}),
+    fArea('avp.desc.recit','Description complémentaire',{rows:3,ph:'facultatif'}),
+    fSelect('avp.desc.meteo','Météo',['Normale','Pluie','Brouillard','Neige / grêle','Vent fort','Verglas']),
+    fSelect('avp.desc.lum','Luminosité',['Plein jour','Crépuscule / aube','Nuit avec éclairage','Nuit sans éclairage']),
+    fSelect('avp.desc.chaus','Chaussée',['Sèche','Mouillée','Enneigée / verglacée','Gras / boueuse','Travaux'])]));
+  return out; }};
+const PERS_DEST=[['propres','Propres moyens'],['sp','Sapeurs-pompiers'],['samu','SAMU / SMUR'],['gav','Garde à vue'],['deces','Décédé(e)'],['autre','Autre']];
+function destPersRows(b, label){ const d=get(b)||{}; const rows=[fSelectKV(b+'.m',label,PERS_DEST)];
+  if(d.m==='sp'||d.m==='samu') rows.push(fText(b+'.hop','Hôpital',{req:true,ph:'Centre hospitalier…'}));
+  if(d.m==='gav'||d.m==='deces'||d.m==='autre') rows.push(fText(b+'.prec','Préciser',{req:d.m==='autre'}));
+  return rows; }
+function fSelectKV(p,label,kv){ REQ.push({p,label});
+  const s=h('select',null,h('option',{value:''},'Choisir…'),kv.map(([v,l])=>h('option',{value:v},l)));
+  s.value=get(p)??''; s.addEventListener('change',()=>{ set(p,s.value); rerender(); });
+  return h('label',{class:'row'}, lblEl(label,true), s); }
+const VEH_DEST=[['prop','Propriétaire / tiers'],['fourr','Fourrière'],['assur','Assureur'],['place','Laissé sur place']];
+const avpDest={ t:'Destination', s:'Véhicules et personnes', r(){ ensureAVP(); const out=[], a=S.avp;
+  const vr=[]; a.veh.slice(0,a.nv).forEach((v,i)=>{ const b=`avp.veh.${i}.dest`, d=v.dest||{};
+    vr.push(fSelectKV(b+'.m',`Véhicule ${LETTER(i)}`,VEH_DEST));
+    if(d.m&&d.m!=='place') vr.push(fText(b+'.prec', d.m==='fourr'?'Fourrière (nom)':d.m==='assur'?'Assureur / dépanneur':'Nom du preneur',{req:d.m!=='assur'}));
+    if(d.m==='place') vr.push(fText(b+'.prec','Précision',{ph:'stationné, sécurisé…'})); });
+  out.push(group('Véhicules', vr));
+  a.veh.slice(0,a.nv).forEach((v,i)=>{ const rows=[]; v.persons.forEach((p,j)=>{ rows.push(...destPersRows(`avp.veh.${i}.persons.${j}.dest`, `${j===0?'Conducteur':'Passager '+j} ${up(p.nom)}`.trim())); });
+    out.push(group(`Personnes – véhicule ${LETTER(i)}`, rows)); });
+  if(a.np){ const rows=[]; a.pie.slice(0,a.np).forEach((p,j)=>rows.push(...destPersRows(`avp.pie.${j}.dest`, `P${j+1} ${up(p.nom)}`.trim()))); out.push(group('Piétons / usagers', rows)); }
+  return out; }};
+
+/* ---- Commun : clôture et rapport ---- */
+const stClo={ t:'Clôture', s:'Avis OPJ et heure de fin', r(){ const c=S.clo;
+  if(!c.fin){ const d=new Date(); c.fin=hhmm(d); c.finDate=isoDate(d); save(); }
+  return [
+  group('Avis OPJ', [fYN('clo.opj','Avis OPJ effectué',{req:true}),
+    c.opj==='oui'?fText('clo.opjNom','OPJ avisé',{ph:'Nom / grade / service'}):null,
+    c.opj==='oui'?fText('clo.opjH','Heure de l\'avis',{type:'time'}):null,
+    c.opj==='oui'?fArea('clo.opjInstr','Instructions reçues',{rows:2}):null]),
+  group('Fin d\'intervention', [fText('clo.finDate','Date',{type:'date',req:true}), fText('clo.fin','Heure de fin',{type:'time',req:true}),
+    h('div',{class:'btnrow'},h('button',{type:'button',class:'btn small',onclick:()=>{ const d=new Date(); S.clo.fin=hhmm(d); S.clo.finDate=isoDate(d); save(); rerender(); }},'🕑 Maintenant')),
+    fSwitch('clo.finOk',"Je valide l'heure de fin d'intervention",{req:true})]),
+  group(null,[fArea('clo.obs','Observations / suites',{rows:3,ph:'facultatif'})])]; },
+  v(){ const c=S.clo; if(`${c.finDate}T${c.fin}` < `${S.date}T${S.debut}`) return "L'heure de fin est antérieure au début de l'intervention."; } };
+const stRap={ t:'Rapport', s:'Relisez, modifiez si besoin, puis copiez ou partagez', final:true, r(){
+  const txt=S.type==='ci'?rapportCI():S.type==='ps'?rapportPS():rapportAVP();
+  const ta=h('textarea',{class:'report',spellcheck:'false'}); ta.value=txt;
+  const val=()=>ta.value;
+  return [h('div',{class:'btnrow',style:'padding:6px 0 12px'},
+      h('button',{type:'button',class:'btn primary small',onclick:async()=>{ try{ await navigator.clipboard.writeText(val()); toast('Rapport copié'); }catch(e){ ta.select(); document.execCommand('copy'); toast('Rapport copié'); } }},'Copier'),
+      navigator.share?h('button',{type:'button',class:'btn small',onclick:()=>navigator.share({title:'Rapport d\'intervention',text:val()}).catch(()=>{})},'Partager'):null,
+      h('button',{type:'button',class:'btn small',onclick:()=>{ document.getElementById('print').textContent=val(); window.print(); }},'Imprimer / PDF'),
+      h('button',{type:'button',class:'btn small',onclick:()=>download(val())},'Télécharger .txt')),
+    ta]; }};
+function download(t){ const blob=new Blob([t],{type:'text/plain;charset=utf-8'}); const a=h('a',{href:URL.createObjectURL(blob),download:`Rapport_${S.type}_${S.date}_${(S.debut||'').replace(':','h')}.txt`}); document.body.append(a); a.click(); a.remove(); }
+
+function steps(){ const L=[stStart];
+  if(S.type==='ci'){ L.push(ciCadre, ciIdent, ciDoc); if(cesedaNeeded()) L.push(ciCeseda); }
+  if(S.type==='ps'){ L.push(psInf); if(PTS_INF.has(S.ps.inf)) L.push(psPts); if(S.ps.inf==='Violences conjugales') L.push(psVif);
+    L.push(psCount); ensurePS(); for(let i=0;i<S.ps.n;i++) L.push(psPerson(i)); for(let i=0;i<S.ps.n;i++) L.push(psDoc(i)); }
+  if(S.type==='avp'){ ensureAVP(); L.push(avpType, avpConfig, avpOcc); for(let i=0;i<S.avp.nv;i++) L.push(avpVeh(i)); for(let j=0;j<S.avp.np;j++) L.push(avpPie(j)); L.push(avpDesc, avpDest); }
+  if(S.type) L.push(stClo, stRap);
+  return L; }
+
+/* ====================== Moteur ====================== */
+const main=document.getElementById('main');
+function render(){ const L=steps(); if(S.i>=L.length) S.i=L.length-1; if(S.i<0) S.i=0; const st=L[S.i];
+  REQ=[]; main.replaceChildren(h('h1',null,st.t), st.s?h('p',{class:'sub'},st.s):null, ...st.r().flat());
+  const total=S.type?L.length:4;
+  document.getElementById('prog').style.width=`${Math.round((S.i+1)/total*100)}%`;
+  document.getElementById('stepNo').textContent=S.type?`${S.i+1}/${L.length}`:'';
+  document.getElementById('bBack').style.visibility=S.i?'visible':'hidden';
+  const nx=document.getElementById('bNext');
+  nx.textContent=st.final?'Nouvelle intervention':(L[S.i+1]===stRap?'Générer le rapport':'Continuer');
+}
+function rerender(){ const y=window.scrollY; render(); window.scrollTo(0,y); }
+function validate(){ for(const r of REQ){ const v=get(r.p); if(r.bool? v!==true : (v==null||String(v).trim()==='')) return `« ${r.label} » est obligatoire.`; }
+  const st=steps()[S.i]; return st.v?st.v():null; }
+function next(){ const L=steps(), st=L[S.i];
+  if(st.final){ if(confirm('Démarrer une nouvelle intervention ? Le rapport actuel sera effacé de l\'application.')){ S=blank(); save(); render(); window.scrollTo(0,0); } return; }
+  const err=validate(); if(err){ toast(err); return; }
+  S.i++; save(); render(); window.scrollTo(0,0); }
+function back(){ if(S.i>0){ S.i--; save(); render(); window.scrollTo(0,0); } }
+let tt; function toast(m){ document.querySelectorAll('.toast').forEach(e=>e.remove()); const e=h('div',{class:'toast'},m); document.body.append(e); clearTimeout(tt); tt=setTimeout(()=>e.remove(),2600); }
+document.getElementById('bNext').onclick=next;
+document.getElementById('bBack').onclick=back;
+document.getElementById('bNew').onclick=()=>{ if(confirm('Abandonner l\'intervention en cours et recommencer ?')){ S=blank(); save(); render(); window.scrollTo(0,0); } };
+
+/* ====================== Géolocalisation ====================== */
+function geoloc(){ const st=document.getElementById('geoSt');
+  if(!navigator.geolocation){ toast('Géolocalisation indisponible'); return; }
+  st.textContent='Localisation…';
+  navigator.geolocation.getCurrentPosition(async pos=>{ const {latitude:lat,longitude:lon,accuracy}=pos.coords;
+    S.geo={lat,lon,acc:Math.round(accuracy)}; save();
+    let label=null;
+    for(const u of [`https://data.geopf.fr/geocodage/reverse?lon=${lon}&lat=${lat}&limit=1`,`https://api-adresse.data.gouv.fr/reverse/?lon=${lon}&lat=${lat}`]){
+      try{ const r=await fetch(u); if(!r.ok) continue; const j=await r.json(); label=j.features?.[0]?.properties?.label; if(label) break; }catch(e){} }
+    if(label){ S.lieu=label; save(); toast('Adresse trouvée'); } else toast('Position GPS enregistrée (adresse introuvable)');
+    rerender();
+  }, err=>{ st.textContent=''; toast(err.code===1?'Accès à la position refusé':'Position indisponible'); }, {enableHighAccuracy:true,timeout:15000,maximumAge:30000}); }
+
+render();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
